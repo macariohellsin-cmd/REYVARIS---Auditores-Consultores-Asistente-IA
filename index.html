@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Asistente IA · REYVARIS</title>
+
+    <!-- Font Awesome -->
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700|Roboto+Slab:400,300,700" rel="stylesheet" />
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <style>
+        /* ================================================================
+           REYVARIS · AZUL MARINO Y DORADO · ELEGANTE
+           Colores: Azul marino (#0B1A33) · Dorado (#D4AF37)
+           ================================================================ */
+        :root {
+            --navy-dark: #0B1A33;
+            --navy-mid: #1A2D4A;
+            --navy-light: #2A4070;
+            --gold: #D4AF37;
+            --gold-light: #E8C84A;
+            --gold-dark: #B8962E;
+            --cream: #F8F6F0;
+            --white: #FFFFFF;
+            --shadow: 0 10px 40px rgba(11, 26, 51, 0.15);
+            --shadow-hover: 0 20px 60px rgba(11, 26, 51, 0.25);
+            --radius: 16px;
+            --transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', 'Segoe UI', Tahoma, sans-serif;
+            color: var(--navy-dark);
+            background: linear-gradient(160deg, #0B1A33 0%, #1A2D4A 50%, #2A4070 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .ia-container {
+            max-width: 950px;
+            width: 100%;
+            background: var(--cream);
+            border-radius: 32px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            padding: 2rem 2rem 1.5rem;
+            border: 1px solid rgba(212, 175, 55, 0.30);
+        }
+
+        /* ===== HEADER ===== */
+        .ia-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 2px solid rgba(212, 175, 55, 0.30);
+        }
+
+        .ia-header .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--navy-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--gold);
+            flex-shrink: 0;
+        }
+
+        .ia-header .logo-icon i {
+            font-size: 2rem;
+            color: var(--gold);
+        }
+
+        .ia-header .logo-text h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--navy-dark);
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .ia-header .logo-text h1 span {
+            color: var(--gold);
+        }
+
+        .ia-header .logo-text p {
+            margin: 0;
+            color: var(--navy-mid);
+            font-size: 0.85rem;
+            font-weight: 400;
+        }
+
+        .ia-header .badge-online {
+            margin-left: auto;
+            background: var(--gold);
+            color: var(--navy-dark);
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .ia-header .badge-online i {
+            font-size: 0.6rem;
+            color: #2ecc71;
+        }
+
+        /* ===== CHAT ===== */
+        #chatMessages {
+            height: 420px;
+            overflow-y: auto;
+            padding: 1.2rem 1.5rem;
+            background: var(--white);
+            border-radius: var(--radius);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid rgba(212, 175, 55, 0.20);
+            margin-bottom: 0.8rem;
+        }
+
+        #chatMessages::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chatMessages::-webkit-scrollbar-track {
+            background: rgba(212, 175, 55, 0.15);
+            border-radius: 10px;
+        }
+        #chatMessages::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 0.75rem 1.4rem;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            animation: fadeIn 0.3s ease;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .message-bot {
+            background: #E8E3D8;
+            color: var(--navy-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .message-user {
+            background: var(--gold);
+            color: var(--navy-dark);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
+        }
+
+        .message-bot .typing-indicator {
+            display: flex;
+            gap: 4px;
+        }
+        .message-bot .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--gold-dark);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        .message-bot .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .message-bot .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== PREGUNTAS RÁPIDAS ===== */
+        .quick-questions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0.5rem 0 0.8rem;
+        }
+
+        .quick-questions .label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--navy-mid);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: 4px;
+        }
+
+        .quick-questions .label i {
+            color: var(--gold);
+        }
+
+        .quick-btn {
+            background: var(--white);
+            border: 1.5px solid var(--gold);
+            border-radius: 30px;
+            padding: 0.25rem 1.1rem;
+            font-size: 0.73rem;
+            font-weight: 500;
+            color: var(--navy-dark);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .quick-btn:hover {
+            background: var(--gold);
+            color: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
+        }
+
+        /* ===== INPUT ===== */
+        #chatInputArea {
+            display: flex;
+            gap: 12px;
+            background: var(--white);
+            padding: 0.6rem 0.8rem;
+            border-radius: 50px;
+            border: 2px solid rgba(212, 175, 55, 0.30);
+            transition: var(--transition);
+        }
+
+        #chatInputArea:focus-within {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.15);
+        }
+
+        #chatInput {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 0.5rem 0.8rem;
+            font-size: 0.95rem;
+            background: transparent;
+            font-family: 'Montserrat', sans-serif;
+            color: var(--navy-dark);
+        }
+
+        #chatInput::placeholder {
+            color: var(--navy-mid);
+            font-weight: 300;
+            opacity: 0.6;
+        }
+
+        #chatSendBtn {
+            background: var(--navy-dark);
+            color: var(--white);
+            border: none;
+            border-radius: 40px;
+            padding: 0.5rem 1.8rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        #chatSendBtn:hover {
+            background: var(--gold);
+            color: var(--navy-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+        }
+
+        #chatSendBtn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== FOOTER ===== */
+        .ia-footer {
+            margin-top: 1.2rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--navy-mid);
+            border-top: 1px solid rgba(212, 175, 55, 0.20);
+            padding-top: 1rem;
+        }
+
+        .ia-footer a {
+            color: var(--gold-dark);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .ia-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .ia-container { padding: 1.2rem; }
+            .ia-header .logo-text h1 { font-size: 1.4rem; }
+            .ia-header .badge-online { font-size: 0.6rem; padding: 0.2rem 0.8rem; }
+            #chatMessages { height: 300px; padding: 1rem; }
+            .message { max-width: 92%; font-size: 0.88rem; padding: 0.6rem 1rem; }
+            #chatInputArea { padding: 0.4rem 0.6rem; flex-wrap: wrap; border-radius: 30px; }
+            #chatSendBtn { width: 100%; padding: 0.6rem; }
+            .quick-questions .label { width: 100%; }
+            .quick-btn { font-size: 0.68rem; padding: 0.2rem 0.7rem; }
+        }
+
+        @media (max-width: 480px) {
+            .ia-container { padding: 1rem; border-radius: 20px; }
+            .ia-header .logo-icon { width: 45px; height: 45px; }
+            .ia-header .logo-icon i { font-size: 1.4rem; }
+            #chatMessages { height: 240px; }
+            .ia-header .badge-online { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="ia-container">
+
+        <!-- ===== HEADER ===== -->
+        <div class="ia-header">
+            <div class="logo-icon">
+                <i class="fas fa-gavel"></i>
+            </div>
+            <div class="logo-text">
+                <h1>REY<span>VARIS</span></h1>
+                <p>Auditores &amp; Consultores · Asistente IA</p>
+            </div>
+            <div class="badge-online">
+                <i class="fas fa-circle"></i> Auditor IA
+            </div>
+        </div>
+
+        <!-- ===== CHAT ===== -->
+        <div id="chatMessages"></div>
+
+        <!-- ===== PREGUNTAS RÁPIDAS ===== -->
+        <div class="quick-questions" id="quickQuestions">
+            <span class="label"><i class="fas fa-lightbulb"></i> Preguntas frecuentes:</span>
+            <button class="quick-btn" data-question="¿Qué es REYVARIS y a qué se dedica?">¿Qué es REYVARIS?</button>
+            <button class="quick-btn" data-question="¿Cómo se constituye una empresa en Guatemala?">Constituir empresa</button>
+            <button class="quick-btn" data-question="¿Qué libros contables debe llevar una empresa?">Libros contables</button>
+            <button class="quick-btn" data-question="¿Cuáles son los tipos de auditoría que ofrece REYVARIS?">Tipos de auditoría</button>
+            <button class="quick-btn" data-question="¿Qué es el ISR y cómo se calcula?">ISR</button>
+            <button class="quick-btn" data-question="¿Qué estrategias de marketing usa REYVARIS?">Marketing REYVARIS</button>
+        </div>
+
+        <!-- ===== INPUT ===== -->
+        <div id="chatInputArea">
+            <input type="text" id="chatInput" placeholder="Escribe tu pregunta sobre REYVARIS, auditoría o contabilidad..." />
+            <button id="chatSendBtn"><i class="fas fa-paper-plane me-1"></i> Enviar</button>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <div class="ia-footer">
+            <i class="fas fa-info-circle me-1"></i> Información orientativa · No sustituye asesoría profesional.
+            <br class="d-sm-none" />
+            <a href="#" onclick="window.location.href='mailto:info@reyvaris.com';">Contacta con nosotros</a>
+        </div>
+
+    </div>
+
+    <!-- ============================================================= -->
+    <!-- ===== IA DE REYVARIS · BASE DE CONOCIMIENTO EXTENSA ========= -->
+    <!-- ============================================================= -->
+    <script>
+        // =============================================================
+        // BIENVENIDA
+        // =============================================================
+        const welcomeMessage = `👋 ¡Bienvenido! Soy la **IA de REYVARIS**, tu asistente experto en auditoría y contabilidad.
+
+    🏛️ **Soy un auditor virtual** y puedo ayudarte con:
+
+    ✅ **REYVARIS** · Historia, misión, visión, equipo, servicios
+    ✅ **Constitución de empresas** · Pasos legales, trámites, requisitos
+    ✅ **Contabilidad** · Libros, asientos, balances, procesos
+    ✅ **Auditoría** · Tipos, fases, normativas, control interno
+    ✅ **Impuestos** · ISR, IVA, SAT, IGSS, declaraciones
+    ✅ **Marketing** · Estrategias, posicionamiento, redes sociales
+
+    💡 **Pregúntame cualquier cosa** sobre auditoría, contabilidad o la empresa REYVARIS. ¡Estoy aquí para aclarar todas tus dudas! 😊`;
+
+        // =============================================================
+        // BASE DE CONOCIMIENTO · 100+ PREGUNTAS
+        // =============================================================
+        const botKnowledge = {
+
+            // =============================================================
+            // 1. SOBRE REYVARIS (EMPRESA)
+            // =============================================================
+            "¿qué es reyvaris?": "REYVARIS es una firma de auditoría y consultoría profesional constituida como Sociedad Anónima en Guatemala. Nacimos en abril de 2026 con la misión de garantizar la transparencia, confiabilidad y veracidad de la información financiera de empresas y emprendedores. Nos especializamos en auditoría financiera, fiscal, de cumplimiento normativo, control interno y asesoría empresarial. Nuestro equipo está conformado por profesionales capacitados que trabajan bajo principios de ética, independencia y mejora continua. REYVARIS: transformamos datos en decisiones seguras.",
+
+            "mision reyvaris": "La misión de REYVARIS es brindar servicios de auditoría profesional con altos estándares de calidad, orientados a garantizar la confiabilidad, transparencia y veracidad de la información financiera de sus clientes. A través de un equipo capacitado y comprometido con la ética, la responsabilidad y la mejora continua, buscamos evaluar, analizar y fortalecer los procesos administrativos y contables de las organizaciones.",
+
+            "vision reyvaris": "La visión de REYVARIS es ser una empresa líder en servicios de auditoría a nivel nacional y regional, reconocida por su excelencia, integridad y profesionalismo. Aspiramos a convertirnos en un referente en la verificación y análisis de la información financiera, destacándonos por la calidad de nuestros servicios y la confianza que generamos en nuestros clientes.",
+
+            "fundadores reyvaris": "REYVARIS fue fundada en abril de 2026 por un equipo de profesionales apasionados por la contabilidad y la auditoría: Juan Ángel Folgar Arévalo, Onice Judith Macario Gómez, Marissa Dayana Mejía López y José Daniel Reyes Velásquez. Juntos han construido una firma sólida y confiable que hoy es un referente en servicios de auditoría para PYMEs y emprendedores en Guatemala.",
+
+            "historia reyvaris": "REYVARIS nació en abril de 2026 como un proyecto de estudiantes universitarios del Liceo de Computación CSS. Comenzamos con una visión clara: brindar servicios profesionales con ética, transparencia y calidad. Desde entonces, hemos crecido como firma, hemos atendido a nuestros primeros clientes, nos hemos profesionalizado y hoy somos una PYME de auditoría confiable con visión regional. Nuestra historia continúa escribiéndose.",
+
+            "equipo reyvaris": "El equipo de REYVARIS está conformado por profesionales capacitados y comprometidos con la excelencia. Nuestros fundadores, Juan Ángel Folgar, Onice Macario, Marissa Mejía y José Daniel Reyes, lideran un equipo de auditores y consultores que trabajan con ética, independencia y atención al detalle. Nos apasiona lo que hacemos y estamos comprometidos con el éxito de nuestros clientes.",
+
+            "valores reyvaris": "Los valores de REYVARIS son: 1) Ética profesional: honestidad, integridad y responsabilidad. 2) Independencia: sin influencias externas ni intereses personales. 3) Atención al detalle: revisamos minuciosamente cada documento y proceso. 4) Mejora continua: buscamos la excelencia profesional en todos nuestros servicios. 5) Compromiso: trabajamos por el bienestar de nuestros clientes, colaboradores y la sociedad.",
+
+            "servicios reyvaris": "REYVARIS ofrece los siguientes servicios: 1) Auditoría de Estados Financieros: verificamos que tus estados financieros reflejen fielmente la situación económica de tu empresa. 2) Auditoría Fiscal o Tributaria: revisamos el cumplimiento de tus obligaciones ante la SAT. 3) Auditoría de Cumplimiento Normativo: evaluamos que tus procesos sigan las leyes y regulaciones vigentes. 4) Asesoría en constitución de empresas. 5) Asesoría en control interno. 6) Elaboración de informes financieros.",
+
+            "contactar reyvaris": "Puedes contactar a REYVARIS a través de nuestro sitio web completando el formulario de contacto, por correo electrónico, por teléfono o WhatsApp, o visitando nuestras redes sociales (@reyvaris_auditores). También puedes agendar una cita presencial en nuestras oficinas. Estamos disponibles para atenderte y resolver todas tus dudas sobre auditoría, contabilidad e impuestos.",
+
+            "ubicación reyvaris": "REYVARIS tiene sede principal en la ciudad de Guatemala. Atendemos a clientes a nivel nacional y regional. Ofrecemos servicios tanto presenciales en nuestras oficinas como virtuales para mayor comodidad. Para conocer nuestra dirección exacta y horarios de atención, te invitamos a contactarnos a través de nuestro sitio web o redes sociales.",
+
+            "evolución reyvaris": "La evolución de REYVARIS se ha dado en 4 fases: 1) Fundación y Formalización Legal (abril-julio 2026): reserva de nombre, escritura pública, inscripción en Registro Mercantil, NIT, licencia municipal, IGSS y MINTRAB. 2) Operación Inicial y Primeros Clientes (agosto-diciembre 2026): habilitación de libros contables, primeros tres clientes, auditorías financieras, fiscales y de control interno. 3) Crecimiento y Profesionalización (enero-junio 2027): contratación de más personal, implementación de sistemas contables, primer contrato semestral. 4) Consolidación y Visión Regional (julio-diciembre 2027): adopción de NIA, 15 clientes recurrentes, plan de apertura de sucursal.",
+
+            "por qué reyvaris": "Elegir REYVARIS significa apostar por la transparencia, la confianza y la precisión. Somos una firma joven pero con un equipo altamente capacitado y comprometido. Trabajamos con ética, independencia y atención al detalle. Ofrecemos servicios personalizados adaptados a las necesidades de cada cliente. Nuestro enfoque integral no solo identifica fallas, sino que propone soluciones que contribuyen al crecimiento sostenible de las empresas. En REYVARIS transformamos datos en decisiones seguras.",
+
+            "diferencias reyvaris": "Lo que nos hace diferentes en REYVARIS es: 1) Atención al detalle: revisamos minuciosamente cada documento y proceso. 2) Ética profesional: honestidad, integridad y responsabilidad. 3) Independencia: sin influencias externas ni intereses personales. 4) Enfoque en la mejora continua: no solo detectamos errores, sino que proponemos soluciones. 5) Equipo joven y dinámico: combinamos conocimiento actualizado con pasión por lo que hacemos. 6) Compromiso con la transparencia y la verdad financiera.",
+
+            // =============================================================
+            // 2. CONSTITUCIÓN DE EMPRESAS
+            // =============================================================
+            "constituir empresa guatemala": "Para constituir una empresa en Guatemala, debes seguir estos 8 pasos: 1) Verificar y reservar el nombre en el Registro Mercantil. 2) Redactar la escritura de constitución con un abogado (definiendo tipo de sociedad, socios, capital y objeto social). 3) Inscribir la escritura en el Registro Mercantil. 4) Obtener el NIT en la SAT (portal RTU Digital + registro biométrico). 5) Registrar la empresa en la municipalidad para obtener licencia de funcionamiento, permiso sanitario y patente de comercio. 6) Inscribirte en el IGSS como patrono (formulario DRPT-001). 7) Registrar a tus empleados en el Ministerio de Trabajo (MINTRAB). 8) Habilitar los libros contables (diario, mayor, inventario) en la Contraloría General de Cuentas. En REYVARIS podemos asesorarte en todo este proceso.",
+
+            "tipos de sociedad guatemala": "En Guatemala existen varios tipos de sociedades: 1) Sociedad Anónima (S.A.): los accionistas responden solo por el monto de sus acciones. Es la más recomendada para empresas medianas y grandes, y para aquellas que buscan proyectar seriedad. 2) Sociedad de Responsabilidad Limitada (S.R.L.): los socios responden solo por su aportación. Ideal para pequeñas y medianas empresas. 3) Sociedad Colectiva: los socios responden de manera ilimitada y solidaria. No se recomienda por el alto riesgo. 4) Empresa Individual: propiedad de una sola persona, pero el propietario responde de manera ilimitada. Te recomendamos constituirte como S.A. o S.R.L. para proteger tu patrimonio personal.",
+
+            "requisitos constituir empresa": "Los requisitos para constituir una empresa en Guatemala son: 1) Copia del DPI de cada socio fundador. 2) Propuesta del nombre de la empresa (3 opciones para verificar disponibilidad). 3) Escritura de constitución redactada por un abogado. 4) Pago de impuestos de constitución (Impuesto de Circulación de Sociedades). 5) Formulario de inscripción en el Registro Mercantil. 6) Solicitud de NIT en la SAT. 7) Licencia municipal de funcionamiento. 8) Inscripción patronal en el IGSS. 9) Registro en el Ministerio de Trabajo. 10) Habilitación de libros contables. En REYVARIS te acompañamos en todo el proceso.",
+
+            "costo constituir empresa": "Los costos de constituir una empresa en Guatemala varían según el tipo de sociedad, el capital social y los honorarios profesionales. Incluyen: honorarios de abogado (Q3,000-Q8,000), impuesto de circulación de sociedades (0.5% del capital), inscripción en Registro Mercantil (Q200-Q500), obtención de NIT (gratuito), licencia municipal (variable), inscripción en IGSS (gratuito), habilitación de libros (Q100-Q300), entre otros. En REYVARIS podemos darte un estimado personalizado. Contáctanos para recibir una cotización.",
+
+            "sociedad anónima": "La Sociedad Anónima (S.A.) es el tipo de sociedad más utilizado en Guatemala. Sus características principales: 1) Los accionistas responden solo por el monto de sus acciones. 2) El capital está representado por acciones que pueden ser nominativas. 3) La administración está a cargo de una junta directiva. 4) Requiere un mínimo de 2 accionistas. 5) Es la más recomendada para empresas medianas y grandes, y para aquellas que buscan proyectar seriedad. 6) Permite captar grandes cantidades de capital. REYVARIS está constituida como S.A.",
+
+            "sociedad responsabilidad limitada": "La Sociedad de Responsabilidad Limitada (S.R.L.) es una opción apropiada para pequeñas y medianas empresas. Sus características: 1) Los socios responden solo por su aportación. 2) El capital está dividido en participaciones sociales. 3) Requiere un mínimo de 2 socios. 4) La administración puede ser de uno o varios socios. 5) Es más sencilla y económica que la S.A. 6) Ideal para negocios familiares o con pocos socios. Se recomienda para quienes buscan proteger su patrimonio personal.",
+
+            "empresa individual": "La Empresa Individual es la forma más sencilla de constituir un negocio en Guatemala. Sus características: 1) Es propiedad de una sola persona. 2) El propietario responde de manera ilimitada con su patrimonio personal. 3) Está atada al NIT del propietario. 4) Es la más fácil de establecer y la más adecuada para micro o pequeñas empresas. 5) No requiere escritura pública ni inscripción en Registro Mercantil. 6) El propietario tiene control total del negocio. Se recomienda para emprendedores que inician con bajo riesgo.",
+
+            "sociedad colectiva": "La Sociedad Colectiva es la forma mercantil que menos se utiliza en Guatemala. Sus características: 1) Todos los socios responden de todas las obligaciones contraídas, independientemente de si fueron ellos individualmente los responsables. 2) Responden con los bienes aportados a la sociedad y con los propios de ser necesario. 3) Cada socio puede perder mucho más de lo aportado si los negocios van mal. 4) Se recomienda solo cuando existe una confianza muy fuerte entre los socios. 5) Es adecuada para temas muy especializados donde solo los socios tienen conocimientos adecuados.",
+
+            // =============================================================
+            // 3. CONTABILIDAD · LIBROS · PROCESOS
+            // =============================================================
+            "libros contables": "Los libros contables son registros oficiales donde se anotan todas las operaciones económicas y financieras de una empresa. En Guatemala, deben ser habilitados por la Contraloría General de Cuentas. Los principales son: 1) Libro Diario: registra cronológicamente todas las transacciones día a día. 2) Libro Mayor: agrupa y resume los movimientos de cada cuenta contable (caja, banco, clientes, proveedores, etc.). 3) Inventario: registra detalladamente los bienes y obligaciones de la empresa al inicio y durante el ejercicio. 4) Libro de Actas: registra las decisiones de la asamblea de socios o junta directiva. Además, existen libros auxiliares como el libro de clientes, proveedores y bancos, que son voluntarios pero muy útiles para un mejor control.",
+
+            "libro diario": "El Libro Diario es el registro contable donde se anotan todas las operaciones económicas de una empresa en el orden en que ocurren (día a día). Cada transacción se registra con: fecha, cuenta que se debita (Debe), cuenta que se acredita (Haber), monto y una breve descripción. Es el primer registro contable que se elabora y sirve como base para el Libro Mayor. Su correcto llenado es fundamental para la contabilidad. En REYVARIS ayudamos a las empresas a mantener su Libro Diario al día y correctamente registrado.",
+
+            "libro mayor": "El Libro Mayor es el registro contable donde se clasifican y agrupan todas las cuentas que previamente fueron anotadas en el Libro Diario. Su función principal es mostrar el movimiento individual de cada cuenta (caja, banco, capital, clientes, proveedores, etc.) y conocer su saldo. Cada cuenta en el Libro Mayor incluye: nombre de la cuenta, movimientos en el Debe y Haber, y saldo final. Es una herramienta que permite la creación de informes financieros y estados contables. En REYVARIS te ayudamos a mantener tu Libro Mayor correctamente.",
+
+            "inventario contable": "El inventario contable es un registro detallado y valorizado de todos los bienes, mercancías, productos, materiales y activos que posee una empresa en un momento determinado. Su propósito principal es: 1) Conocer exactamente qué bienes tiene la empresa y en qué cantidad. 2) Valorar esos bienes para incluirlos en los estados financieros. 3) Controlar las entradas y salidas de productos. 4) Detectar pérdidas, robos, productos dañados o errores. 5) Planificar compras y producción. 6) Cumplir con requisitos fiscales. El inventario se realiza físicamente al inicio de operaciones (inventario inicial) y luego periódicamente.",
+
+            "balance general": "El Balance General, también llamado Estado de Situación Financiera, es un estado financiero que muestra la situación económica de una empresa en un momento determinado (generalmente al cierre de un mes, trimestre o año). Se compone de tres elementos principales: 1) Activos: son los bienes y derechos que posee la empresa (efectivo, cuentas por cobrar, inventarios, propiedades, equipos, etc.). 2) Pasivos: son las obligaciones y deudas de la empresa (préstamos bancarios, cuentas por pagar, impuestos por pagar, etc.). 3) Patrimonio o Capital: es la diferencia entre el activo y el pasivo, y representa los recursos aportados por los socios más las utilidades retenidas. La ecuación fundamental del balance es: Activo = Pasivo + Patrimonio.",
+
+            "estado de resultados": "El Estado de Resultados, también conocido como Estado de Pérdidas y Ganancias, es un estado financiero que muestra los ingresos, gastos y utilidades generadas por una empresa durante un período específico (mensual, trimestral o anual). Su estructura básica es: 1) Ingresos: todas las ventas o servicios prestados. 2) Costos de ventas: el costo directo de producir los bienes o servicios vendidos. 3) Utilidad Bruta = Ingresos - Costos de Ventas. 4) Gastos Operativos: gastos administrativos, de ventas, financieros, etc. 5) Utilidad Operativa = Utilidad Bruta - Gastos Operativos. 6) Gastos no Operativos: intereses, impuestos, etc. 7) Utilidad Neta = Utilidad Operativa - Gastos no Operativos (es la ganancia final de la empresa).",
+
+            "asiento contable": "Un asiento contable es el registro de una transacción económica en el Libro Diario. Cada asiento debe incluir: fecha, cuentas afectadas, montos en el Debe y Haber, y una descripción. La regla fundamental es que la suma del Debe debe ser igual a la suma del Haber. Ejemplo de asiento para una compra al contado: Debe: Inventario Q10,000 / Haber: Caja Q10,000. En REYVARIS enseñamos a nuestros clientes a registrar correctamente sus asientos contables para mantener una contabilidad ordenada y confiable.",
+
+            "contabilidad empresa": "Para llevar una buena contabilidad en tu empresa, te recomendamos: 1) Registrar todas las transacciones de manera oportuna y ordenada. 2) Utilizar un sistema contable adecuado que te permita generar informes financieros con facilidad. 3) Separar tus finanzas personales de las de tu empresa. 4) Conservar todos los documentos soporte (facturas, recibos, contratos, etc.) organizados y actualizados. 5) Realizar conciliaciones bancarias periódicamente. 6) Llevar un control de inventarios y activos fijos. 7) Cumplir con las obligaciones fiscales (ISR, IVA, IGSS) en los plazos establecidos. 8) Revisar periódicamente tu contabilidad con un profesional para detectar errores a tiempo.",
+
+            "proceso contable": "El proceso contable en una empresa se divide en varias etapas: 1) Identificación de transacciones: registrar todas las operaciones económicas. 2) Registro en el Libro Diario: anotar cada transacción en orden cronológico. 3) Registro en el Libro Mayor: clasificar y agrupar las cuentas. 4) Elaboración de balances de comprobación: verificar que la suma del Debe y Haber coincidan. 5) Ajustes y correcciones: registrar ajustes contables necesarios. 6) Elaboración de estados financieros: Balance General, Estado de Resultados, Flujos de Efectivo. 7) Cierre contable: finalizar el período contable. En REYVARIS acompañamos a las empresas en todo este proceso.",
+
+            "habilitación libros": "La habilitación de libros contables es un proceso obligatorio en Guatemala que se realiza ante la Contraloría General de Cuentas. Los requisitos son: 1) Solicitud por escrito dirigida al jefe del Departamento de Formas Oficiales, indicando el uso del libro, unidad que lo usará, cantidad de hojas y número de folios. 2) Pago de tasas correspondientes. 3) Presentación del libro empastado o de hojas móviles con numeración correlativa. 4) Para libros de banco y conciliación bancaria, indicar nombre del banco y número de cuenta. 5) Firma y sello del cuentadante. En REYVARIS te asesoramos sobre este proceso para que cumplas con la normativa.",
+
+            // =============================================================
+            // 4. AUDITORÍA · TIPOS · PROCESOS
+            // =============================================================
+            "tipos de auditoría": "En REYVARIS ofrecemos tres tipos principales de auditoría: 1) Auditoría de Estados Financieros: verificamos que tus estados financieros reflejen fielmente la situación económica de tu empresa, detectando errores o fraudes. 2) Auditoría Fiscal o Tributaria: revisamos el cumplimiento de tus obligaciones ante la SAT, asegurando que estés al día con el ISR, IVA y otros impuestos. 3) Auditoría de Cumplimiento Normativo: evaluamos que tus procesos y documentos sigan las leyes y regulaciones vigentes. También ofrecemos asesoría en control interno, constitución de empresas y elaboración de informes financieros.",
+
+            "auditoría financiera": "La auditoría de estados financieros es un proceso sistemático, profesional e independiente que tiene como objetivo examinar y verificar los estados financieros de una empresa (balance general, estado de resultados, estado de flujos de efectivo) para emitir una opinión profesional sobre si reflejan razonablemente su situación económica y financiera. Este proceso se realiza conforme a las Normas Internacionales de Auditoría (NIA) y los Principios de Contabilidad Generalmente Aceptados (PCGA). Sus principales beneficios incluyen: detectar errores o fraudes, generar confianza en inversionistas y socios, cumplir con requisitos legales y bancarios, y proporcionar información confiable para la toma de decisiones estratégicas.",
+
+            "auditoría fiscal": "La auditoría fiscal es un proceso de revisión y verificación de las obligaciones tributarias de una empresa ante la Superintendencia de Administración Tributaria (SAT) de Guatemala. Consiste en analizar las declaraciones de impuestos, los pagos realizados y los documentos soporte para asegurar que todo esté correcto y al día. Esta auditoría ayuda a: identificar posibles errores en el cálculo del ISR, IVA y otros impuestos, prevenir contingencias fiscales y sanciones, optimizar la carga tributaria de manera legal, y mantener una buena reputación fiscal ante las autoridades.",
+
+            "auditoría cumplimiento": "La auditoría de cumplimiento normativo es un proceso que evalúa si una empresa está operando de acuerdo con las leyes, regulaciones, políticas internas y estándares aplicables a su sector. En esta auditoría se revisan contratos comerciales, documentos financieros, registros contables, procedimientos internos, cumplimiento laboral (IGSS, MINTRAB), normativas ambientales y mercantiles. Su objetivo es identificar riesgos legales, prevenir sanciones y multas, y garantizar que la empresa opere dentro del marco legal establecido.",
+
+            "proceso auditoría": "El proceso de auditoría en REYVARIS se divide en 4 fases: 1) Iniciación: realizamos una entrevista preliminar para conocer al cliente y sus necesidades, y firmamos una carta de compromiso donde acordamos los términos del trabajo. 2) Planificación: diseñamos la estrategia de auditoría, evaluamos los riesgos y definimos los procedimientos a aplicar. 3) Ejecución: aplicamos pruebas de auditoría, recopilamos evidencia, analizamos los controles internos y elaboramos papeles de trabajo. 4) Finalización: revisamos toda la evidencia, elaboramos un borrador del dictamen, discutimos los hallazgos con el cliente y emitimos el informe final con nuestra opinión profesional.",
+
+            "duración auditoría": "La duración de una auditoría depende del tamaño y complejidad de la empresa, así como del tipo de auditoría que se realice. Generalmente, una auditoría financiera para una PYME puede durar entre 2 a 4 semanas desde la planificación hasta la entrega del informe. Auditorías más complejas o de empresas más grandes pueden extenderse hasta 2 o 3 meses. En REYVARIS trabajamos de manera eficiente para minimizar la interrupción de tus operaciones diarias, y siempre te mantenemos informado del avance del proceso.",
+
+            "documentos auditoría": "Para una auditoría financiera, generalmente necesitamos: estados financieros del período a auditar (balance general, estado de resultados, estado de flujos de efectivo), libro diario y libro mayor, comprobantes de ingresos y egresos, facturas de compras y ventas, extractos bancarios, contratos importantes, pólizas de seguros, declaraciones de impuestos (ISR, IVA), nóminas y registros de empleados, actas de asambleas o juntas directivas, y cualquier otro documento relevante para tu negocio. No te preocupes, nuestro equipo te guiará paso a paso en la preparación de los documentos necesarios.",
+
+            "control interno": "El control interno es el conjunto de políticas, procedimientos y mecanismos que una empresa implementa para proteger sus activos, garantizar la precisión de su información financiera, promover la eficiencia operativa y asegurar el cumplimiento de las leyes. Incluye: segregación de funciones, autorización de transacciones, registros adecuados, supervisiones periódicas y evaluaciones de riesgos. En REYVARIS ayudamos a las empresas a diseñar sistemas de control interno efectivos que prevengan fraudes y errores.",
+
+            "beneficios auditoría": "Los beneficios de contratar una auditoría profesional son: 1) Confiabilidad financiera: verificas que tus estados financieros sean precisos. 2) Cumplimiento normativo: te aseguras de estar al día con la SAT, IGSS y otras instituciones. 3) Prevención de fraudes: detectas debilidades en tus controles internos que podrían ser explotadas. 4) Credibilidad: aumentas la confianza de bancos, inversionistas y socios. 5) Toma de decisiones: tienes información confiable para planificar el crecimiento. 6) Optimización fiscal: identificas oportunidades legales para ahorrar impuestos. 7) Mejora continua: recibes recomendaciones para fortalecer tus procesos.",
+
+            "riesgos no auditar": "Si no auditas tu empresa, te expones a varios riesgos: 1) Errores contables que pueden distorsionar tu situación financiera y llevar a malas decisiones. 2) Fraudes internos que pueden pasar desapercibidos por mucho tiempo. 3) Sanciones de la SAT por errores en declaraciones de impuestos. 4) Multas por incumplimiento de normativas laborales o mercantiles. 5) Dificultad para acceder a créditos bancarios, ya que los bancos suelen solicitar estados financieros auditados. 6) Pérdida de confianza de socios e inversionistas. 7) Riesgo de que tu negocio tenga problemas legales por desconocimiento de obligaciones.",
+
+            "nia": "Las NIA son las Normas Internacionales de Auditoría, emitidas por la Federación Internacional de Contadores (IFAC). Son un conjunto de reglas y procedimientos que los auditores deben seguir al realizar una auditoría de estados financieros. Estas normas aseguran que la auditoría se realice con calidad, ética, independencia y escepticismo profesional. En Guatemala, las NIA son de aplicación obligatoria para los Contadores Públicos y Auditores (CPA) que realizan auditorías externas. REYVARIS trabaja bajo estas normas para garantizar la calidad de nuestros servicios.",
+
+            // =============================================================
+            // 5. IMPUESTOS · ISR · IVA · SAT · IGSS
+            // =============================================================
+            "isr": "El ISR (Impuesto Sobre la Renta) es un tributo directo que grava las utilidades o ganancias obtenidas por personas individuales y jurídicas en Guatemala. Se paga anualmente sobre la renta imponible (ingresos totales menos deducciones permitidas). Las empresas deben calcular el ISR sobre sus utilidades fiscales y pagarlo trimestralmente como anticipo, y luego hacer una declaración anual definitiva. Las tasas varían según el tipo de renta: para actividades lucrativas la tasa es del 25% sobre la renta imponible, y para rentas de capital es del 10%. El ISR es administrado por la SAT.",
+
+            "iva": "El IVA (Impuesto al Valor Agregado) es un impuesto indirecto que se aplica al consumo de bienes y servicios en Guatemala, con una tasa general del 12%. Funciona así: cuando vendes, cobras el IVA a tu cliente (débito fiscal), y cuando compras para tu negocio, pagas el IVA a tus proveedores (crédito fiscal). La diferencia entre el débito fiscal y el crédito fiscal es lo que debes pagar o te deben devolver. Las empresas deben presentar declaraciones mensuales del IVA ante la SAT. Es importante llevar un control riguroso de las facturas para poder aprovechar el crédito fiscal.",
+
+            "diferencia isr iva": "La principal diferencia entre el ISR y el IVA es que el ISR es un impuesto directo que grava las utilidades o ganancias, mientras que el IVA es un impuesto indirecto que grava el consumo. El ISR lo paga la empresa sobre sus ingresos menos gastos deducibles, y el IVA lo paga el consumidor final, pero la empresa actúa como agente de retención. El ISR se paga trimestral y anualmente, mientras que el IVA se declara mensualmente. El ISR afecta directamente la rentabilidad de la empresa, mientras que el IVA es neutral (solo es un flujo de dinero que la empresa recauda y entrega a la SAT).",
+
+            "porcentajes isr": "En Guatemala, las tasas del ISR varían según el tipo de renta: 1) Rentas de trabajo (asalariados): 5% sobre la renta imponible hasta Q300,000 anuales, y 7% sobre el excedente. 2) Rentas de actividades lucrativas: 25% sobre las utilidades fiscales (Régimen de Utilidades) o 5% sobre ingresos hasta Q30,000 mensuales y 7% sobre el excedente (Régimen Opcional Simplificado). 3) Rentas de capital (intereses, dividendos, arrendamientos): 10%. 4) Distribución de dividendos, ganancias y utilidades: 5%. 5) Pequeño contribuyente: cuota fija o 5% dependiendo del régimen.",
+
+            "régimen opcional simplificado": "El Régimen Opcional Simplificado es una alternativa para el pago del ISR para contribuyentes que realizan actividades lucrativas en Guatemala. Está diseñado para simplificar el cálculo del impuesto, especialmente para PYMEs. El impuesto se calcula aplicando una tasa del 5% sobre la renta imponible mensual hasta Q30,000, y del 7% sobre el excedente. No se requieren deducciones detalladas, ya que el cálculo es sobre el total de ingresos. Es opcional para contribuyentes con ingresos mayores a Q150,000 anuales. Quienes facturan menos de Q150,000 anuales pueden optar por el régimen de pequeño contribuyente.",
+
+            "régimen de utilidades": "El Régimen de Utilidades es la forma tradicional de calcular el ISR para empresas en Guatemala. El impuesto se calcula sobre las utilidades fiscales de la empresa (ingresos totales menos gastos deducibles). La tasa aplicable es del 25%. Este régimen requiere llevar una contabilidad detallada y completa, ya que todas las deducciones deben estar debidamente soportadas con facturas y documentos legales. Es obligatorio para grandes contribuyentes y recomendable para empresas que tienen una estructura de costos significativa, ya que permite deducir gastos operativos, compras, alquileres, sueldos, entre otros.",
+
+            "iva crédito fiscal": "El IVA crédito fiscal es el impuesto al valor agregado que pagas cuando adquieres bienes o servicios para tu negocio. Es el IVA que está incluido en las facturas de tus proveedores y que puedes restar del IVA que cobraste a tus clientes (IVA débito fiscal) para determinar cuánto debes pagar a la SAT. Por ejemplo, si en un mes cobraste Q1,200 de IVA a tus clientes y pagaste Q500 de IVA a tus proveedores, el IVA a pagar será de Q700. Es importante que todas tus compras estén respaldadas con facturas electrónicas válidas (FEL) para poder aprovechar este crédito fiscal.",
+
+            "sat": "La SAT (Superintendencia de Administración Tributaria) es la entidad gubernamental de Guatemala encargada de administrar y recaudar los impuestos nacionales. Fue creada en 1997 y tiene como funciones principales: 1) Administrar los tributos internos como el ISR, IVA, Impuesto de Circulación de Sociedades, entre otros. 2) Controlar y fiscalizar el cumplimiento de las obligaciones tributarias. 3) Emitir el NIT (Número de Identificación Tributaria) a todos los contribuyentes. 4) Facilitar el cumplimiento voluntario a través de servicios en línea como Declaraguate y la Agencia Virtual. 5) Realizar auditorías y verificaciones fiscales. 6) Combatir la evasión fiscal y el lavado de dinero.",
+
+            "igss": "El IGSS (Instituto Guatemalteco de Seguridad Social) es la entidad pública encargada de administrar el régimen de seguridad social en Guatemala. Sus principales funciones son: 1) Brindar atención médica a los afiliados a través de sus hospitales y clínicas. 2) Otorgar subsidios por enfermedad, maternidad, accidentes e invalidez. 3) Administrar el programa de jubilaciones y pensiones por vejez. 4) Proteger a los trabajadores en caso de accidentes laborales. 5) Financiar sus servicios a través de los aportes obligatorios de patronos y trabajadores: el patrono aporta el 10.67% del salario mensual y el trabajador el 4.83%.",
+
+            "sanciones sat": "Si no cumples con tus obligaciones tributarias ante la SAT, puedes enfrentar diversas sanciones: 1) Multas por no presentar declaraciones: desde Q500 hasta Q5,000 o más dependiendo del tipo de declaración. 2) Intereses moratorios: se calculan sobre el monto adeudado y pueden ser del 5% mensual. 3) Recargos por pago tardío: pueden llegar hasta el 30% del impuesto adeudado. 4) Clausura de tu negocio: en casos de incumplimientos graves. 5) Embargo de cuentas bancarias: para cobrar deudas fiscales. 6) Inhabilitación para contratar con el Estado. 7) Procesos legales por defraudación fiscal. 8) Daño a tu reputación empresarial.",
+
+            "auditoría sat": "Si la SAT te notifica de una auditoría fiscal, te recomendamos: 1) No entrar en pánico. Una auditoría fiscal es un proceso normal. 2) Revisar detenidamente la notificación para saber qué documentos y períodos te están solicitando. 3) Organizar toda tu documentación: facturas, libros contables, declaraciones, comprobantes de pagos, etc. 4) Buscar asesoría profesional: contacta a REYVARIS o a un auditor fiscal con experiencia. 5) Cooperar con los auditores de la SAT, entregando la información solicitada en los plazos establecidos. 6) No ocultar información, ya que eso puede agravar la situación. 7) Revisar con tu asesor si hay oportunidades para rectificar declaraciones anteriores.",
+
+            "declaración isr": "La declaración del ISR en Guatemala se realiza de la siguiente manera: 1) Pagos trimestrales: las empresas deben presentar declaraciones trimestrales como anticipo del ISR. Las fechas de vencimiento son: 31 de octubre, 31 de enero, 30 de abril y 31 de julio. 2) Declaración anual: se presenta una declaración anual definitiva que determina el impuesto total del año. 3) Se utiliza el formulario SAT-2220 para la declaración anual. 4) Se debe presentar a través del portal Declaraguate o la Agencia Virtual de la SAT. 5) Es importante calcular correctamente las utilidades fiscales y las deducciones permitidas.",
+
+            "declaración iva": "La declaración del IVA en Guatemala se realiza mensualmente a través del portal Declaraguate. El formulario SAT-2237 se utiliza para declarar el IVA. Los pasos son: 1) Ingresar al portal Declaraguate con tu NIT y contraseña. 2) Completar el formulario SAT-2237 con la información de tus ventas (débito fiscal) y compras (crédito fiscal). 3) Calcular la diferencia: débito fiscal - crédito fiscal = IVA a pagar (o a favor). 4) Presentar la declaración y pagar el IVA resultante dentro del plazo establecido (generalmente el mes siguiente al período declarado). 5) Es importante que todas tus compras estén respaldadas con facturas electrónicas válidas (FEL).",
+
+            // =============================================================
+            // 6. MARKETING DE REYVARIS
+            // =============================================================
+            "marketing reyvaris": "REYVARIS utiliza varias estrategias de marketing para posicionarse como una firma de auditoría confiable: 1) Marketing de contenidos: publicamos artículos educativos sobre contabilidad, auditoría e impuestos en nuestro blog. 2) Redes sociales: estamos presentes en TikTok e Instagram como @reyvaris_auditores, donde compartimos tips y consejos. 3) Webinars y talleres: ofrecemos eventos educativos gratuitos sobre temas fiscales y contables. 4) Posicionamiento de nicho: nos especializamos en auditoría para PYMEs en Guatemala. 5) Email marketing: enviamos recordatorios fiscales y contenido útil a nuestros clientes y prospectos. 6) Alianzas estratégicas: colaboramos con abogados, notarios y otros profesionales. 7) Relacionamiento con clientes: fidelizamos a nuestros clientes con un servicio excepcional y programa de referidos.",
+
+            "marketing contenidos": "El marketing de contenidos de REYVARIS consiste en crear y publicar contenido útil y educativo que responda a las preguntas más frecuentes de los empresarios guatemaltecos. Publicamos artículos en el blog sobre temas como: ¿Cómo calcular el ISR correctamente?, ¿Qué tipo de sociedad me conviene?, Pasos para inscribir una empresa en el IGSS. También creamos infografías y videos cortos para redes sociales explicando conceptos contables complejos de forma sencilla. Esta estrategia nos posiciona como autoridad en el tema y atrae clientes potenciales de forma orgánica.",
+
+            "redes sociales reyvaris": "REYVARIS está presente en TikTok e Instagram con el usuario @reyvaris_auditores. En estas plataformas compartimos contenido educativo, tips financieros, explicaciones de conceptos contables, y mostramos el día a día de nuestra firma. Nuestro objetivo es construir confianza y demostrar autoridad en un formato moderno y accesible. Publicamos contenido semanal: tips rápidos los lunes, educación los miércoles, detrás de cámaras los viernes, y preguntas los sábados. Nuestra bio dice: '🔍 Somos los detectives de tus finanzas. Revelamos la verdad con ética y precisión. 🇬🇹 Para PYMEs y emprendedores. 📩 Contáctanos 👇'",
+
+            "webinars reyvaris": "REYVARIS organiza webinars y talleres educativos gratuitos para emprendedores y dueños de negocios. Los temas incluyen: 'Los 5 errores fiscales más comunes que cometen las PYMEs en Guatemala y cómo evitarlos', 'Cómo preparar tu declaración anual sin errores', y '¿Qué tipo de sociedad me conviene para mi negocio?'. Estos eventos nos permiten generar leads de alta calidad y posicionarnos como expertos en el sector. También grabamos los webinars y los compartimos en YouTube y redes sociales para ampliar el alcance.",
+
+            "nichos reyvaris": "REYVARIS se especializa en nichos específicos para diferenciarse en el mercado. Nuestros nichos principales son: 'Auditoría para PYMEs familiares en Guatemala', 'Servicios contables para el sector educativo', y 'Asesoría fiscal para startups y emprendedores'. Creemos que los clientes prefieren contratar a alguien que entiende su industria específica. Ofrecemos paquetes de servicios con precios claros: Plan Básico (declaraciones mensuales), Plan Profesional (auditoría anual + asesoría fiscal), y Plan Corporativo (auditoría integral + consultoría estratégica).",
+
+            "alianzas reyvaris": "REYVARIS establece alianzas estratégicas con otros profesionales para generar referidos de forma natural. Colaboramos con despachos de abogados que ayudan a constituir empresas, ofreciendo servicios de auditoría para sus clientes. También tenemos acuerdos con incubadoras de negocios y centros de emprendimiento para ser el socio contable recomendado. Participamos en cámaras de comercio y asociaciones gremiales para ampliar nuestra red de contactos. Estas alianzas nos permiten llegar a clientes potenciales con un nivel de confianza preestablecido.",
+
+            "relacionamiento clientes": "REYVARIS se enfoca en fidelizar a sus clientes existentes y convertirlos en promotores activos de la firma. Para ello: 1) Enviamos recordatorios automáticos de fechas de vencimiento de impuestos. 2) Realizamos llamadas de seguimiento después de cada auditoría para conocer el nivel de satisfacción. 3) Ofrecemos descuentos o beneficios especiales a clientes que refieran nuevos negocios. 4) Celebramos un evento anual de agradecimiento con los clientes más fieles. Sabemos que captar un nuevo cliente cuesta hasta cinco veces más que mantener uno existente, y que los clientes satisfechos son la mejor fuente de nuevos negocios.",
+
+            "posicionamiento reyvaris": "REYVARIS se posiciona en el mercado como una firma de auditoría moderna, confiable y accesible. Nuestro posicionamiento se basa en tres pilares: 1) Confianza: generamos credibilidad a través de la transparencia y la ética profesional. 2) Precisión: trabajamos con atención al detalle y rigurosidad técnica. 3) Cercanía: hablamos el lenguaje del emprendedor y hacemos la auditoría accesible. Nuestro eslogan es 'REYVARIS · Transformamos datos en decisiones seguras'. Nos diferenciamos de otras firmas por ser jóvenes, dinámicos y con un enfoque educativo en nuestras comunicaciones.",
+
+            // =============================================================
+            // 7. PREGUNTAS PRÁCTICAS Y VARIADAS
+            // =============================================================
+            "consejos emprendedores": "Para los emprendedores, mis principales consejos son: 1) Inicia con una contabilidad ordenada desde el día 1. Es más fácil hacerlo bien desde el principio que corregir errores después. 2) Separa tus finanzas personales de las de tu negocio. 3) Conoce tus obligaciones fiscales: ISR, IVA, IGSS y declaraciones mensuales. 4) Elige el tipo de sociedad adecuada para proteger tu patrimonio personal. 5) Ahorra para pagar tus impuestos. No gastes todo el IVA que cobraste. 6) Lleva un control de tus ingresos y gastos mensualmente. 7) No tengas miedo de invertir en asesoría profesional: un buen contador o auditor te ahorrará muchos problemas.",
+
+            "costo auditoría reyvaris": "El costo de una auditoría en REYVARIS varía según varios factores: 1) Tamaño de la empresa (volumen de transacciones, número de empleados, etc.). 2) Complejidad de las operaciones (si tienes múltiples sucursales, operaciones internacionales, etc.). 3) Tipo de auditoría (financiera, fiscal, cumplimiento). 4) Período a auditar (un año completo, un trimestre, etc.). 5) Estado de tu contabilidad (si está ordenada o hay que hacer un trabajo adicional). 6) El nivel de detalle y el alcance de los procedimientos. En REYVARIS ofrecemos cotizaciones personalizadas sin costo y sin compromiso. Contáctanos para recibir una propuesta adaptada a tu negocio.",
+
+            "consultoría gratuita": "¡Sí! En REYVARIS ofrecemos una primera consultoría gratuita sin compromiso. Durante esta sesión, uno de nuestros expertos te escuchará, conocerá tu situación y te dará una orientación inicial sobre el tipo de servicios que podrías necesitar. Es una excelente oportunidad para conocernos, resolver tus dudas y descubrir cómo podemos ayudarte a fortalecer tus finanzas y hacer crecer tu negocio. Solo necesitas contactarnos a través de nuestro sitio web o redes sociales para agendar tu cita. ¡Estamos aquí para ayudarte!",
+
+            "factura electrónica": "La Factura Electrónica en Línea (FEL) es obligatoria en Guatemala para muchos contribuyentes desde 2022. Permite emitir facturas con validez fiscal a través de la SAT. Sus ventajas incluyen: reducción de costos, mayor control, cumplimiento fiscal y facilidad para el crédito fiscal. En REYVARIS podemos asesorarte sobre la implementación de la FEL en tu empresa. Si necesitas ayuda para migrar a factura electrónica, contáctanos y te guiamos en el proceso.",
+
+            "software contable": "Los sistemas contables ayudan a registrar transacciones, generar estados financieros y cumplir con obligaciones fiscales. Existen opciones como QuickBooks, SAP Business One, ContaGT, entre otros. La elección depende del tamaño y necesidades de tu empresa. En REYVARIS podemos recomendarte el sistema contable más adecuado para tu negocio. Evaluamos tu volumen de transacciones, presupuesto y requerimientos específicos para darte la mejor recomendación.",
+
+            "obligaciones fiscales": "Las obligaciones fiscales de una empresa en Guatemala incluyen: 1) Obtener NIT en la SAT. 2) Emitir facturas electrónicas (FEL). 3) Presentar declaraciones mensuales de IVA. 4) Calcular y pagar ISR trimestral y anual. 5) Presentar declaración anual del ISR. 6) Pagar Impuesto de Circulación de Sociedades. 7) Cumplir con retenciones de ISR. 8) Mantener libros contables habilitados. 9) Conservar documentos soporte por 5 años. En REYVARIS te ayudamos a cumplir con todas estas obligaciones de manera correcta y oportuna.",
+
+            "obligaciones laborales": "Las obligaciones laborales de una empresa incluyen: 1) Inscripción en IGSS como patrono. 2) Registro de empleados en el MINTRAB. 3) Pago de salarios y prestaciones (vacaciones, aguinaldo, bono 14). 4) Aportes al IGSS (10.67% patronal + descuento al trabajador). 5) Cumplimiento de normas de seguridad laboral. 6) Llevar planillas de sueldos y salarios. 7) Realizar retenciones de ISR sobre sueldos. 8) Cumplir con el Código de Trabajo. En REYVARIS podemos asesorarte sobre todas estas obligaciones.",
+
+            "código de comercio": "El Código de Comercio (Decreto 2-70) es la ley que regula las actividades comerciales en Guatemala. Establece los requisitos para la constitución de empresas, los libros contables que deben llevar, las obligaciones de los comerciantes, y las normas para la contratación mercantil. Es fundamental para cualquier empresa conocer y cumplir con sus disposiciones. En REYVARIS podemos asesorarte sobre el cumplimiento del Código de Comercio en tu negocio.",
+
+            "código tributario": "El Código Tributario (Decreto 6-91) es la ley que regula las obligaciones tributarias en Guatemala. Establece las normas para la determinación, fiscalización y recaudación de los impuestos. Define los derechos y obligaciones de los contribuyentes, los plazos para presentar declaraciones, y las sanciones por incumplimiento. Es fundamental conocerlo para evitar sanciones. En REYVARIS podemos asesorarte sobre el cumplimiento del Código Tributario en tu negocio.",
+
+            "ley del isr": "La Ley del ISR (Decreto 10-2012) es la ley que regula el Impuesto Sobre la Renta en Guatemala. Establece los hechos generadores, las tasas aplicables, las deducciones permitidas, los plazos para presentar declaraciones, y las sanciones por incumplimiento. Es fundamental conocerla para calcular y pagar correctamente el ISR. En REYVARIS podemos asesorarte sobre el cumplimiento de la Ley del ISR en tu negocio.",
+
+            "ley del iva": "La Ley del IVA (Decreto 27-92) es la ley que regula el Impuesto al Valor Agregado en Guatemala. Establece la tasa del 12%, los bienes y servicios gravados, las exenciones, el crédito fiscal, y los plazos para presentar declaraciones. Es fundamental conocerla para calcular y pagar correctamente el IVA. En REYVARIS podemos asesorarte sobre el cumplimiento de la Ley del IVA en tu negocio.",
+
+            "código de trabajo": "El Código de Trabajo es la ley que regula las relaciones laborales en Guatemala. Establece los derechos y obligaciones de patronos y trabajadores, las prestaciones (vacaciones, aguinaldo, bono 14), las jornadas laborales, y las normas de seguridad laboral. Es fundamental conocerlo para evitar sanciones y conflictos laborales. En REYVARIS podemos asesorarte sobre el cumplimiento del Código de Trabajo en tu negocio.",
+
+            "pequeño contribuyente": "El régimen de pequeño contribuyente está diseñado para personas naturales o jurídicas con ingresos anuales no mayores a Q150,000. Las características son: 1) Tasa fija del 5% sobre el total de ingresos (o cuota fija en algunos casos). 2) No se requiere contabilidad detallada. 3) Declaraciones y pagos mensuales o trimestrales. 4) Menos carga administrativa. 5) Es adecuado para microempresas y emprendedores que inician. En REYVARIS podemos ayudarte a determinar si este régimen es el adecuado para tu negocio.",
+
+            "profesiones": "Si eres un profesional independiente (abogado, contador, arquitecto, etc.) en Guatemala, debes: 1) Obtener NIT en la SAT. 2) Emitir facturas electrónicas (FEL) por tus servicios. 3) Cobrar IVA (12%) en tus servicios. 4) Calcular y pagar ISR sobre tus ingresos profesionales. 5) Presentar declaraciones mensuales de IVA. 6) Presentar declaración anual del ISR. 7) Llevar un registro de tus ingresos y gastos. 8) Estar colegiado activo en tu colegio profesional. En REYVARIS podemos asesorarte sobre todas estas obligaciones.",
+        };
+
+        // =============================================================
+        // FUNCIÓN PARA OBTENER RESPUESTA
+        // =============================================================
+
+        function getBotResponse(userInput) {
+            const input = userInput.toLowerCase().trim();
+
+            // Buscar coincidencia exacta o parcial en la base de conocimiento
+            for (const [key, value] of Object.entries(botKnowledge)) {
+                if (input === key.toLowerCase() || input.includes(key.toLowerCase())) {
+                    return value;
+                }
+            }
+
+            // Si no hay coincidencia, buscar por palabras clave
+            const lower = input;
+
+            // TEMAS GENERALES
+            if (lower.includes("reyvaris")) {
+                return botKnowledge["¿qué es reyvaris?"];
+            }
+            if (lower.includes("misión") || lower.includes("mision")) {
+                return botKnowledge["mision reyvaris"];
+            }
+            if (lower.includes("visión") || lower.includes("vision")) {
+                return botKnowledge["vision reyvaris"];
+            }
+            if (lower.includes("fundador") || lower.includes("creador")) {
+                return botKnowledge["fundadores reyvaris"];
+            }
+            if (lower.includes("historia") || lower.includes("origen")) {
+                return botKnowledge["historia reyvaris"];
+            }
+            if (lower.includes("equipo") || lower.includes("personas")) {
+                return botKnowledge["equipo reyvaris"];
+            }
+            if (lower.includes("valor") || lower.includes("principio")) {
+                return botKnowledge["valores reyvaris"];
+            }
+            if (lower.includes("servicio") || lower.includes("ofrece")) {
+                return botKnowledge["servicios reyvaris"];
+            }
+            if (lower.includes("contacto") || lower.includes("comunicar")) {
+                return botKnowledge["contactar reyvaris"];
+            }
+            if (lower.includes("ubicación") || lower.includes("dirección") || lower.includes("dónde")) {
+                return botKnowledge["ubicación reyvaris"];
+            }
+            if (lower.includes("evolución") || lower.includes("crecimiento")) {
+                return botKnowledge["evolución reyvaris"];
+            }
+            if (lower.includes("diferente") || lower.includes("distinto")) {
+                return botKnowledge["diferencias reyvaris"];
+            }
+
+            // CONSTITUCIÓN
+            if (lower.includes("constituir") || lower.includes("crear empresa") || lower.includes("registrar")) {
+                if (lower.includes("paso") || lower.includes("requisito") || lower.includes("cómo")) {
+                    return botKnowledge["constituir empresa guatemala"];
+                }
+                if (lower.includes("costo") || lower.includes("gasto") || lower.includes("precio")) {
+                    return botKnowledge["costo constituir empresa"];
+                }
+                if (lower.includes("requisito") || lower.includes("documento")) {
+                    return botKnowledge["requisitos constituir empresa"];
+                }
+                return botKnowledge["constituir empresa guatemala"];
+            }
+            if (lower.includes("sociedad") || lower.includes("tipo")) {
+                if (lower.includes("anónima") || lower.includes("s.a")) {
+                    return botKnowledge["sociedad anónima"];
+                }
+                if (lower.includes("responsabilidad") || lower.includes("s.r.l")) {
+                    return botKnowledge["sociedad responsabilidad limitada"];
+                }
+                if (lower.includes("colectiva")) {
+                    return botKnowledge["sociedad colectiva"];
+                }
+                if (lower.includes("individual") || lower.includes("persona")) {
+                    return botKnowledge["empresa individual"];
+                }
+                return botKnowledge["tipos de sociedad guatemala"];
+            }
+
+            // CONTABILIDAD
+            if (lower.includes("libro") || lower.includes("registro")) {
+                if (lower.includes("diario")) {
+                    return botKnowledge["libro diario"];
+                }
+                if (lower.includes("mayor")) {
+                    return botKnowledge["libro mayor"];
+                }
+                if (lower.includes("inventario")) {
+                    return botKnowledge["inventario contable"];
+                }
+                if (lower.includes("habilitar") || lower.includes("autorizar")) {
+                    return botKnowledge["habilitación libros"];
+                }
+                return botKnowledge["libros contables"];
+            }
+            if (lower.includes("balance")) {
+                return botKnowledge["balance general"];
+            }
+            if (lower.includes("resultado") || lower.includes("ganancia") || lower.includes("pérdida")) {
+                return botKnowledge["estado de resultados"];
+            }
+            if (lower.includes("asiento") || lower.includes("registro contable")) {
+                return botKnowledge["asiento contable"];
+            }
+            if (lower.includes("proceso contable") || lower.includes("ciclo contable")) {
+                return botKnowledge["proceso contable"];
+            }
+            if (lower.includes("contabilidad")) {
+                return botKnowledge["contabilidad empresa"];
+            }
+
+            // AUDITORÍA
+            if (lower.includes("auditoría") || lower.includes("auditor") || lower.includes("auditar")) {
+                if (lower.includes("financiera")) {
+                    return botKnowledge["auditoría financiera"];
+                }
+                if (lower.includes("fiscal") || lower.includes("tributaria") || lower.includes("sat")) {
+                    return botKnowledge["auditoría fiscal"];
+                }
+                if (lower.includes("cumplimiento") || lower.includes("normativa") || lower.includes("legal")) {
+                    return botKnowledge["auditoría cumplimiento"];
+                }
+                if (lower.includes("proceso") || lower.includes("fase") || lower.includes("paso")) {
+                    return botKnowledge["proceso auditoría"];
+                }
+                if (lower.includes("duración") || lower.includes("tiempo")) {
+                    return botKnowledge["duración auditoría"];
+                }
+                if (lower.includes("documento") || lower.includes("requisito")) {
+                    return botKnowledge["documentos auditoría"];
+                }
+                if (lower.includes("beneficio") || lower.includes("ventaja")) {
+                    return botKnowledge["beneficios auditoría"];
+                }
+                if (lower.includes("riesgo") || lower.includes("peligro")) {
+                    return botKnowledge["riesgos no auditar"];
+                }
+                if (lower.includes("nia")) {
+                    return botKnowledge["nia"];
+                }
+                return botKnowledge["tipos de auditoría"];
+            }
+            if (lower.includes("control interno")) {
+                return botKnowledge["control interno"];
+            }
+
+            // IMPUESTOS
+            if (lower.includes("isr")) {
+                return botKnowledge["isr"];
+            }
+            if (lower.includes("iva")) {
+                return botKnowledge["iva"];
+            }
+            if (lower.includes("diferencia") && (lower.includes("isr") || lower.includes("iva"))) {
+                return botKnowledge["diferencia isr iva"];
+            }
+            if (lower.includes("porcentaje") || lower.includes("tasa")) {
+                return botKnowledge["porcentajes isr"];
+            }
+            if (lower.includes("régimen") || lower.includes("regimen")) {
+                if (lower.includes("opcional") || lower.includes("simplificado")) {
+                    return botKnowledge["régimen opcional simplificado"];
+                }
+                if (lower.includes("utilidad") || lower.includes("utilidades")) {
+                    return botKnowledge["régimen de utilidades"];
+                }
+                return botKnowledge["régimen opcional simplificado"];
+            }
+            if (lower.includes("crédito fiscal") || lower.includes("credito fiscal")) {
+                return botKnowledge["iva crédito fiscal"];
+            }
+            if (lower.includes("sat")) {
+                return botKnowledge["sat"];
+            }
+            if (lower.includes("igss")) {
+                return botKnowledge["igss"];
+            }
+            if (lower.includes("sanción") || lower.includes("multa")) {
+                return botKnowledge["sanciones sat"];
+            }
+            if (lower.includes("auditoría sat") || lower.includes("fiscalización")) {
+                return botKnowledge["auditoría sat"];
+            }
+            if (lower.includes("declaración") && lower.includes("isr")) {
+                return botKnowledge["declaración isr"];
+            }
+            if (lower.includes("declaración") && lower.includes("iva")) {
+                return botKnowledge["declaración iva"];
+            }
+
+            // MARKETING
+            if (lower.includes("marketing") || lower.includes("publicidad") || lower.includes("promocion")) {
+                return botKnowledge["marketing reyvaris"];
+            }
+            if (lower.includes("contenido") || lower.includes("blog") || lower.includes("articulo")) {
+                return botKnowledge["marketing contenidos"];
+            }
+            if (lower.includes("redes") || lower.includes("tiktok") || lower.includes("instagram")) {
+                return botKnowledge["redes sociales reyvaris"];
+            }
+            if (lower.includes("webinar") || lower.includes("taller") || lower.includes("evento")) {
+                return botKnowledge["webinars reyvaris"];
+            }
+            if (lower.includes("nicho") || lower.includes("especializa") || lower.includes("especialidad")) {
+                return botKnowledge["nichos reyvaris"];
+            }
+            if (lower.includes("alianza") || lower.includes("colaboración") || lower.includes("referido")) {
+                return botKnowledge["alianzas reyvaris"];
+            }
+            if (lower.includes("fidelizar") || lower.includes("relacionamiento") || lower.includes("cliente")) {
+                return botKnowledge["relacionamiento clientes"];
+            }
+            if (lower.includes("posicionamiento") || lower.includes("marca")) {
+                return botKnowledge["posicionamiento reyvaris"];
+            }
+
+            // VARIOS
+            if (lower.includes("consejo") || lower.includes("recomendación") || lower.includes("tip")) {
+                if (lower.includes("emprendedor") || lower.includes("emprender")) {
+                    return botKnowledge["consejos emprendedores"];
+                }
+                return botKnowledge["consejos emprendedores"];
+            }
+            if (lower.includes("costo") || lower.includes("precio") || lower.includes("cuánto")) {
+                if (lower.includes("auditoría") || lower.includes("auditar")) {
+                    return botKnowledge["costo auditoría reyvaris"];
+                }
+                return botKnowledge["costo auditoría reyvaris"];
+            }
+            if (lower.includes("gratuita") || lower.includes("gratis") || lower.includes("sin costo")) {
+                return botKnowledge["consultoría gratuita"];
+            }
+            if (lower.includes("factura") || lower.includes("fel") || lower.includes("electrónica")) {
+                return botKnowledge["factura electrónica"];
+            }
+            if (lower.includes("software") || lower.includes("programa") || lower.includes("sistema")) {
+                return botKnowledge["software contable"];
+            }
+            if (lower.includes("obligación") || lower.includes("deber") || lower.includes("responsable")) {
+                if (lower.includes("fiscal") || lower.includes("tributaria")) {
+                    return botKnowledge["obligaciones fiscales"];
+                }
+                if (lower.includes("laboral") || lower.includes("igss")) {
+                    return botKnowledge["obligaciones laborales"];
+                }
+                return botKnowledge["obligaciones fiscales"];
+            }
+            if (lower.includes("código") || lower.includes("ley")) {
+                if (lower.includes("comercio")) {
+                    return botKnowledge["código de comercio"];
+                }
+                if (lower.includes("tributario")) {
+                    return botKnowledge["código tributario"];
+                }
+                if (lower.includes("isr")) {
+                    return botKnowledge["ley del isr"];
+                }
+                if (lower.includes("iva")) {
+                    return botKnowledge["ley del iva"];
+                }
+                if (lower.includes("trabajo")) {
+                    return botKnowledge["código de trabajo"];
+                }
+                return botKnowledge["código de comercio"];
+            }
+            if (lower.includes("pequeño contribuyente") || lower.includes("pequeño")) {
+                return botKnowledge["pequeño contribuyente"];
+            }
+            if (lower.includes("profesional") || lower.includes("independiente")) {
+                return botKnowledge["profesiones"];
+            }
+
+            // RESPUESTA POR DEFECTO
+            return `📋 **Excelente pregunta.** Como asistente de REYVARIS, puedo orientarte sobre una amplia variedad de temas contables, fiscales y de auditoría.
+
+        **Puedo ayudarte con:**
+        ✅ **REYVARIS** · Historia, misión, visión, servicios, equipo
+        ✅ **Constitución de empresas** · Pasos, trámites, requisitos, tipos de sociedad
+        ✅ **Contabilidad** · Libros, asientos, balances, estados financieros
+        ✅ **Auditoría** · Tipos, procesos, control interno, normativas
+        ✅ **Impuestos** · ISR, IVA, SAT, IGSS, declaraciones
+        ✅ **Marketing** · Estrategias, redes sociales, posicionamiento
+
+        💡 **¿Podrías ser más específico?** Así puedo darte una respuesta más detallada y útil. ¡Estoy aquí para ayudarte! 😊`;
+        }
+
+        // =============================================================
+        // MANEJO DEL CHAT
+        // =============================================================
+
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const chatSendBtn = document.getElementById('chatSendBtn');
+        const quickBtns = document.querySelectorAll('.quick-btn');
+        let isProcessing = false;
+
+        function addMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message');
+            msgDiv.classList.add(sender === 'user' ? 'message-user' : 'message-bot');
+            // Si el texto tiene saltos de línea o markdown simple, usar innerHTML
+            if (text.includes('\n') || text.includes('✅') || text.includes('**')) {
+                // Convertir **texto** a <strong>texto</strong>
+                let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                formattedText = formattedText.replace(/\n/g, '<br>');
+                msgDiv.innerHTML = formattedText;
+            } else {
+                msgDiv.textContent = text;
+            }
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return msgDiv;
+        }
+
+        function showTypingIndicator() {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', 'message-bot');
+            msgDiv.id = 'typingIndicator';
+            msgDiv.innerHTML = `
+                <div class="typing-indicator">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            `;
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+        function handleUserQuestion(question) {
+            if (!question.trim() || isProcessing) return;
+
+            // Mostrar pregunta del usuario
+            addMessage(question, 'user');
+            chatInput.value = '';
+
+            // Deshabilitar botón
+            isProcessing = true;
+            chatSendBtn.disabled = true;
+            chatSendBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Pensando...';
+
+            // Mostrar indicador de escritura
+            showTypingIndicator();
+
+            // Simular tiempo de procesamiento (para dar sensación de IA)
+            setTimeout(() => {
+                removeTypingIndicator();
+                const reply = getBotResponse(question);
+                addMessage(reply, 'bot');
+                isProcessing = false;
+                chatSendBtn.disabled = false;
+                chatSendBtn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Enviar';
+                chatInput.focus();
+            }, 500);
+        }
+
+        // Eventos
+        chatSendBtn.addEventListener('click', function() {
+            handleUserQuestion(chatInput.value);
+        });
+
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleUserQuestion(chatInput.value);
+            }
+        });
+
+        quickBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const question = this.getAttribute('data-question');
+                handleUserQuestion(question);
+            });
+        });
+
+        // Mensaje de bienvenida
+        window.addEventListener('DOMContentLoaded', function() {
+            addMessage(welcomeMessage, 'bot');
+        });
+    </script>
+
+</body>
+</html>
